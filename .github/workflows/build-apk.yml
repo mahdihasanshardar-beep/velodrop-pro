@@ -1,0 +1,45 @@
+name: Auto Unzip, Build & Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip Project
+        run: unzip -o VeloDropPro_Android.zip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle -p VeloDropPro_Android assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeloDropPro-debug-apk
+          path: VeloDropPro_Android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish Auto-Update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: VeloDrop Pro v1.0.${{ github.run_number }}
+          body: "নতুন আপডেট ও স্পিড উন্নতি যুক্ত হয়েছে।"
+          files: VeloDropPro_Android/app/build/outputs/apk/debug/app-debug.apk
